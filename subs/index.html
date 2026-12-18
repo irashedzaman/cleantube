@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Public Subscriptions - CleanTube</title>
+<meta name="description" content="See a channel's public YouTube subscriptions, export the list, and import it into CleanTube.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Verdana,Geneva,sans-serif;background:#FFF6E9;color:#111;padding:24px 16px 48px}
+.wrap{max-width:760px;margin:0 auto}
+.hero{background:#FFD23F;border:3px solid #111;border-radius:20px;box-shadow:8px 8px 0 #111;padding:28px 24px;text-align:center;margin-bottom:22px}
+h1{font-size:34px;line-height:1.15;margin-bottom:8px}
+.sub{font-size:16px;font-weight:bold}
+.card{background:#fff;border:3px solid #111;border-radius:18px;box-shadow:6px 6px 0 #111;padding:20px;margin-bottom:18px}
+label{font-weight:bold;display:block;margin-bottom:8px}
+input{width:100%;padding:14px;border:3px solid #111;border-radius:12px;font-size:16px;margin-bottom:12px}
+.btn{display:inline-block;background:#0FA3A3;color:#fff;font-weight:bold;font-size:17px;padding:14px 26px;border:3px solid #111;border-radius:14px;box-shadow:5px 5px 0 #111;cursor:pointer;text-decoration:none}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #111}
+.btn.red{background:#E62117}
+.btn.yellow{background:#FFD23F;color:#111}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+#status{font-weight:bold;margin-top:12px;min-height:22px}
+.item{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:2px solid #eee}
+.item img{width:52px;height:52px;border-radius:50%;border:2px solid #111;object-fit:cover}
+.item b{font-size:16px}
+.item small{color:#555;display:block;margin-top:2px;word-break:break-all}
+.count{font-size:20px;font-weight:bold;margin-bottom:10px}
+.note{font-size:14px;line-height:1.6}
+.credit{text-align:center;font-weight:bold;margin-top:26px}
+.credit a{color:#111}
+@media(max-width:560px){h1{font-size:27px}.btn{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>Public Subscriptions</h1>
+    <p class="sub">Paste a channel link. See its public subscriptions.<br>Export and import into CleanTube.</p>
+  </div>
+
+  <div class="card">
+    <label for="link">YouTube channel link, @handle, or channel ID</label>
+    <input id="link" placeholder="https://www.youtube.com/@channelname">
+    <button class="btn red" id="go">Show subscriptions</button>
+    <div id="status"></div>
+  </div>
+
+  <div class="card" id="result" style="display:none">
+    <div class="count" id="count"></div>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn" id="exportCsv">Export CSV for CleanTube</button>
+      <button class="btn yellow" id="exportJson">Export JSON</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="card">
+    <p class="note"><b>How to import into CleanTube:</b> download the CSV, open CleanTube, go to Settings, tap <b>Import subscriptions</b>, and pick the file. Done.</p>
+    <p class="note" style="margin-top:10px">Only <b>public</b> subscriptions can be seen. If a channel keeps its subscriptions private, the list will be empty. No Google login is taken here.</p>
+  </div>
+
+  <p class="credit">Made with ❤️ by Rashed Zaman<br>
+  <a href="https://irashedzaman.github.io/cleantube/">CleanTube</a> · <a href="https://rashedzaman.bd">rashedzaman.bd</a></p>
+</div>
+
+<script>
+var API_KEY = "AIzaSyB50LqjFE44QRNaCvlay7pCf_ITbua4Ruo";
+var subs = [];
+var channelTitle = "";
+function setStatus(t){ document.getElementById("status").textContent = t; }
+function parseInput(v){
+  v = v.trim();
+  var m = v.match(/channel\/(UC[\w-]{20,})/); if(m) return {id:m[1]};
+  m = v.match(/@([\w.\-]+)/); if(m) return {handle:m[1]};
+  if(/^UC[\w-]{20,}$/.test(v)) return {id:v};
+  if(/^[\w.\-]+$/.test(v)) return {handle:v};
+  return null;
+}
+function api(path, params){
+  params.key = API_KEY;
+  var q = Object.keys(params).map(function(k){return k+"="+encodeURIComponent(params[k]);}).join("&");
+  return fetch("https://www.googleapis.com/youtube/v3/"+path+"?"+q).then(function(r){
+    return r.json().then(function(j){
+      if(!r.ok){ throw new Error((j.error&&j.error.message)||("HTTP "+r.status)); }
+      return j;
+    });
+  });
+}
+document.getElementById("go").onclick = function(){
+  var p = parseInput(document.getElementById("link").value);
+  if(!p){ setStatus("Please paste a valid channel link, @handle, or channel ID."); return; }
+  setStatus("Loading...");
+  document.getElementById("result").style.display = "none";
+  var resolve = p.id ? Promise.resolve(p.id)
+    : api("channels",{part:"snippet",forHandle:"@"+p.handle}).then(function(j){
+        if(!j.items||!j.items.length) throw new Error("Channel not found.");
+        channelTitle = j.items[0].snippet.title;
+        return j.items[0].id;
+      });
+  resolve.then(function(cid){
+    if(!channelTitle){
+      return api("channels",{part:"snippet",id:cid}).then(function(j){
+        if(j.items&&j.items.length) channelTitle = j.items[0].snippet.title;
+        return cid;
+      });
+    }
+    return cid;
+  }).then(function(cid){
+    subs = [];
+    function page(token){
+      var params = {part:"snippet",channelId:cid,maxResults:50,order:"alphabetical"};
+      if(token) params.pageToken = token;
+      return api("subscriptions",params).then(function(j){
+        (j.items||[]).forEach(function(it){
+          var s = it.snippet;
+          subs.push({id:s.resourceId.channelId,title:s.title,
+            thumb:(s.thumbnails&&(s.thumbnails.default||s.thumbnails.medium)||{}).url||""});
+        });
+        setStatus("Loading... "+subs.length+" found");
+        if(j.nextPageToken) return page(j.nextPageToken);
+      });
+    }
+    return page(null);
+  }).then(function(){
+    if(!subs.length){
+      setStatus("No public subscriptions found. This channel may keep its subscriptions private.");
+      return;
+    }
+    setStatus("");
+    document.getElementById("count").textContent =
+      (channelTitle?channelTitle+" - ":"") + subs.length + " public subscriptions";
+    var html = "";
+    subs.forEach(function(s){
+      html += '<div class="item">' +
+        (s.thumb?'<img src="'+s.thumb+'" alt="">':'') +
+        '<div><b>'+escapeHtml(s.title)+'</b><small>youtube.com/channel/'+s.id+'</small></div></div>';
+    });
+    document.getElementById("list").innerHTML = html;
+    document.getElementById("result").style.display = "block";
+  }).catch(function(e){
+    setStatus("Could not load: "+e.message);
+  });
+};
+function escapeHtml(t){return t.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function download(name, text, type){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type}));
+  a.download=name; a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+document.getElementById("exportCsv").onclick=function(){
+  var csv="Channel Id,Channel Url,Channel Title\n";
+  subs.forEach(function(s){
+    csv+=s.id+",http://www.youtube.com/channel/"+s.id+",\""+s.title.replace(/"/g,'""')+"\"\n";
+  });
+  download("subscriptions.csv",csv,"text/csv");
+};
+document.getElementById("exportJson").onclick=function(){
+  download("subscriptions.json",JSON.stringify(subs,null,2),"application/json");
+};
+document.getElementById("link").addEventListener("keydown",function(e){
+  if(e.key==="Enter") document.getElementById("go").click();
+});
+</script>
+</body>
+</html>
