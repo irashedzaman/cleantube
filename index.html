@@ -56,6 +56,7 @@
     <div class="card c4"><h3>Playlists</h3><p>Watch Later and your own playlists, your way.</p></div>
     <div class="card c5"><h3>Quality and Speed</h3><p>Fixed quality for smooth mobile playback, speed up to 2x.</p></div>
     <div class="card c6"><h3>Clutter-Free, No Shorts</h3><p>No Shorts, no reels, no extra distractions. Only what you need, productivity focused.</p></div>
+    <div class="card c2"><h3>Download Subscriptions</h3><p>Paste your channel link and import your public subscriptions in one tap.</p></div>
   </div>
 
   <div class="section">
@@ -80,6 +81,20 @@
   </div>
 
   <div class="section">
+    <h2>Bring your subscriptions</h2>
+    <p><b>Import your YouTube subscriptions into CleanTube in one minute. No Google login needed.</b></p>
+    <ol>
+      <li>First make your subscriptions public on YouTube: open the YouTube app, tap <b>You</b>, then <b>View channel</b>, then <b>Edit channel</b>, and turn <b>OFF</b> "Keep all my subscriptions private". On a computer, open <b>youtube.com/account_privacy</b> and turn the same switch off.</li>
+      <li>Open CleanTube and go to <b>Settings</b>.</li>
+      <li>Tap <b>Download subscriptions</b>.</li>
+      <li>Paste your channel link, like <b>youtube.com/@yourchannel</b>, and tap <b>Fetch</b>.</li>
+      <li>Your subscription list will appear. Keep the ones you want selected and tap <b>Import selected</b>.</li>
+      <li>Done. Your channels are now in CleanTube and your Feed is ready.</li>
+    </ol>
+    <p class="note">Only public subscriptions can be imported this way. After importing, you can turn your subscriptions private again on YouTube if you want. You can also import a Google Takeout file from Settings, and remove everything anytime with Cleanup all.</p>
+  </div>
+
+  <div class="section">
     <h2>Safe and Secure</h2>
     <p><b>CleanTube is safe and secure. We do not collect your personal data.</b></p>
     <ol>
@@ -101,12 +116,12 @@
 <script>
   (function(){
     var user = location.hostname.split('.')[0];
-    var url = 'https://github.com/' + user + '/cleantube/releases/download/v1.20/CleanTube-v1.20.apk';
+    var url = 'https://github.com/' + user + '/cleantube/releases/download/v1.21/CleanTube-v1.21.apk';
     var btn = document.getElementById('cleantube-download');
     btn.href = url;
     btn.addEventListener('click', function(){
       if (typeof gtag === 'function') {
-        gtag('event', 'download_apk', {app_version: '1.20', file_name: 'CleanTube-v1.20.apk'});
+        gtag('event', 'download_apk', {app_version: '1.21', file_name: 'CleanTube-v1.21.apk'});
       }
     });
   })();
