@@ -139,7 +139,7 @@ document.getElementById("go").onclick = function(){
     document.getElementById("list").innerHTML = html;
     document.getElementById("result").style.display = "block";
   }).catch(function(e){
-    setStatus("Could not load: "+e.message);
+    setStatus(/not allowed/i.test(e.message)?"This channel keeps its subscriptions private, so the list cannot be seen.":"Could not load: "+e.message);
   });
 };
 function escapeHtml(t){return t.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
