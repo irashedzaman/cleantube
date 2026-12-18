@@ -101,12 +101,12 @@
 <script>
   (function(){
     var user = location.hostname.split('.')[0];
-    var url = 'https://github.com/' + user + '/cleantube/releases/download/v1.16/CleanTube-v1.16.apk';
+    var url = 'https://github.com/' + user + '/cleantube/releases/download/v1.17/CleanTube-v1.17.apk';
     var btn = document.getElementById('cleantube-download');
     btn.href = url;
     btn.addEventListener('click', function(){
       if (typeof gtag === 'function') {
-        gtag('event', 'download_apk', {app_version: '1.16', file_name: 'CleanTube-v1.16.apk'});
+        gtag('event', 'download_apk', {app_version: '1.17', file_name: 'CleanTube-v1.17.apk'});
       }
     });
   })();
