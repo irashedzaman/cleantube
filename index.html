@@ -46,7 +46,7 @@
     <h1>CleanTube</h1>
     <p class="tag">Clean YouTube experience. No ads, just videos.</p>
     <a class="btn" id="cleantube-download" href="#" rel="noopener">Download CleanTube APK</a>
-    <p class="small">Android APK - Free download - Latest version</p>
+    <p class="small">Android APK - Free download - Latest version v1.26</p>
   </div>
 
   <div class="grid">
@@ -116,12 +116,12 @@
 <script>
   (function(){
     var user = location.hostname.split('.')[0];
-    var url = 'https://github.com/' + user + '/cleantube/releases/download/v1.25/CleanTube-v1.25.apk';
+    var url = 'https://github.com/' + user + '/cleantube/releases/download/v1.26/CleanTube-v1.26.apk';
     var btn = document.getElementById('cleantube-download');
     btn.href = url;
     btn.addEventListener('click', function(){
       if (typeof gtag === 'function') {
-        gtag('event', 'download_apk', {app_version: '1.25', file_name: 'CleanTube-v1.25.apk'});
+        gtag('event', 'download_apk', {app_version: '1.26', file_name: 'CleanTube-v1.26.apk'});
       }
     });
   })();
